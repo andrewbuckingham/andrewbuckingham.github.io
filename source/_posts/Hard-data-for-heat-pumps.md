@@ -211,7 +211,7 @@ Earlier I used the heat pump installer's standard room temperatures, which follo
 
 There's a catch. A house has one water temperature for all its radiators, and it has to be hot enough for the _neediest_ room. Every other room just turns its valve down.
 
-My neediest room was downstairs, where the existing radiators would need water averaging 59.8°C on a -3°C day. Running the year like that, with no radiator changes, came to £1,670 in electricity. That's our starting line.
+My neediest room was downstairs, where the existing radiators would need water averaging 59.8°C on a -3°C day. Running the year like that, with no radiator changes, came to £1,670 in electricity. That's our starting point.
 
 With heat pumps, it's well known that more radiator area gets the heat out more easily. That means a lower water temperature, and therefore less cost.
 
@@ -221,7 +221,7 @@ So which radiators should I change? There are hundreds of possibilities. With a 
 
 **Upgrade a few small rooms?** I tried bigger radiators in some of the smaller rooms. Running cost saving: nothing. Downstairs was still demanding hot water, so every radiator in the house still got it.
 
-**Fix the hungriest room?** Adding just one new large radiator downstairs (about 2kW) dropped that room's requirement from 59.8°C to 47.8°C. It was by far the biggest win from any radiator: well over £200 a year.
+**Fix the hungriest room?** Adding just one new large radiator downstairs (about 2kW ΔT50 rating) dropped that room's requirement from 59.8°C to 47.8°C. It was by far the biggest win from any radiator: well over £200 a year.
 
 One radiator!
 
@@ -351,7 +351,7 @@ That last part became my method for trying things out. I'd ask a question in pla
 
 # Being fair to Octopus
 
-I admire the way Octopus go about things. They lead the field in being innovative - I can attest first-hand having attended their tech summit last year. They have a real desire to help us reduce carbon emissions. They've got nice open APIs so nerds like me can connect Home Assistant to them.
+I admire the way Octopus go about things. They're incredibly innovative - I can attest first-hand having attended their tech summit last year. They have a real desire to help us reduce carbon emissions. They've got nice open APIs so nerds like me can connect Home Assistant to them.
 
 And when it comes to heat pumps, they're doing it at scale. I reckon this means following an 80/20 rule: focus on the 80% that are easy to do, and get them done quickly. For the 20% where houses are a bit awkward - mine is one of them - it's not worth sacrificing the speed of the whole rollout. A quick, cautious rule of thumb makes sense when you've got thousands of homes to get through.
 
