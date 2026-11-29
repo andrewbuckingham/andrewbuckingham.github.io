@@ -69,6 +69,382 @@
     <div id="content">
       
   
+    <article id="post-Hard-data-for-heat-pumps" class="article article-type-post" itemprop="blogPost" itemscope>
+  <div class="article-inner">
+    
+      <header class="article-header">
+        
+  
+    <h2 class="article-title" itemprop="name">
+      <a href="/2026/11/29/Hard-data-for-heat-pumps/">Hard data for heat pumps</a>
+      
+        
+      
+    </h2>
+  
+
+
+        <div class="article-meta">
+          <time class="article-date" datetime="2026-11-29T22:15:00.000Z" itemprop="datePublished">November 29, 2026, 10:15 PM</time>
+
+          
+            × <span class="article-word-count">4.8k words</span>
+            
+            × <span class="article-time-to-read">29 minutes</span>
+            
+          
+        </div>
+      </header>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+      
+        <p>A massive proportion of UK carbon emissions are from heating our homes<a target="_blank" rel="noopener" href="https://www.nao.org.uk/reports/decarbonising-home-heating/?nab=0">^1</a> - so I decided to do the right thing and consider a heat pump to replace our domestic gas boiler. Heat pumps use electricity to take tiny amounts of heat from the outside air, and scavenge enough to actually heat your house. No more gas. And (if your electricity is sustainably sourced) then much reduced carbon emissions.</p>
+<p>My energy supplier, Octopus, were on a mission to roll out heat pumps and had offered me a survey. Hurrah! But then they told me I couldn’t have one. Booo!</p>
+<p>Most people might have left it there. Instead, I set about a year of data collecting and number crunching, so that I could do my own maths…</p>
+<h1 id="Why-Octopus-said-“no”"><a href="#Why-Octopus-said-“no”" class="headerlink" title="Why Octopus said “no”"></a>Why Octopus said “no”</h1><p>After they made a very detailed survey of my house, measuring every room, their calculations said that I needed a 15kW capacity heat pump. This means that by their calculations, my house is losing 15kW of heat power to the outside world on a cold winter’s day.</p>
+<p>If “15kW” doesn’t make sense to you yet, don’t worry. Just know that 15kW is a <em>huge</em> amount of heating, and too big for Octopus’s largest heat pump to cope with. So they said I couldn’t have one, and (incredibly promptly to their credit) refunded me my survey fee.</p>
+<h1 id="Why-I-knew-their-maths-was-amiss"><a href="#Why-I-knew-their-maths-was-amiss" class="headerlink" title="Why I knew their maths was amiss"></a>Why I knew their maths was amiss</h1><p>I have our gas meter linked in to my home automation, so have a complete record of gas usage figures for every 30 seconds over the last 4 years. If I pick a really cold January day in the past, when the heating has been on full, here’s my gas usage:</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/gas-usage.png" alt="Graph showing winter gas at 8kW"></p>
+<p>Other than the odd spike in the data, it shows in the worst case we put 8kW of heat into the house. But Octopus calculated 15kW of heat would be escaping the house. Without bandying around any laws of thermodynamics, it’s obvious that we can’t be creating energy from nothing. If 8 is what’s going in, then at most 8 is escaping to the outside.</p>
+<p>But this was just a quick reckoning using one day of data. Admittedly a worst-case day, but still a very small sample. How could I use some hard data to properly prove this? How can I prove Octopus wrong? As Mark Watney would say in The Martian: “I’m gonna have to science the shizz out of this.”</p>
+<h1 id="Setting-our-hypotheses"><a href="#Setting-our-hypotheses" class="headerlink" title="Setting our hypotheses"></a>Setting our hypotheses</h1><p>There are at least two ways that Octopus could have over-calculated my heat loss. I need to do some science on each.</p>
+<h3 id="1-I’m-running-the-house-colder-than-they-expect"><a href="#1-I’m-running-the-house-colder-than-they-expect" class="headerlink" title="1. I’m running the house colder than they expect."></a>1. I’m running the house colder than they expect.</h3><p>This is partly true, because currently we only heat the parts of the house that we’re using at that time. Like only heating bedrooms during the evening, and letting the overall temperature drop during the daytime if we’re out at work. Heat pumps don’t work so well with that approach because they can’t rapidly heat a room, so you need to have a higher baseline temperature.</p>
+<p>I can answer this by simulating what <em>would</em> happen if I had higher temperatures in each room consistently, by building a physics model for it.</p>
+<h3 id="2-The-house-is-better-insulated-than-they-expect"><a href="#2-The-house-is-better-insulated-than-they-expect" class="headerlink" title="2. The house is better insulated than they expect."></a>2. The house is better insulated than they expect.</h3><p>This is definitely true, because (at time of writing) Octopus <em>seems</em> to use a simplification of grouping all houses into either:</p>
+<ul>
+<li>built in 2001 onwards, or</li>
+<li>anything before 2000</li>
+</ul>
+<p>…and assume an average insulation based on which group you’re in. My house built in 1999 has an insulation rating that’s around 80% as good as the latest UK building regulations. But Octopus lump me in with the same calculation as for Victorian buildings that lose significantly more heat. And heat loss <em>is</em> your energy cost.</p>
+<p>I had a thought, though.</p>
+<p>I can determine a more accurate insulation level by measuring how fast each room heats up and cools down for an amount of heat input, and fitting a mathematical model to it.</p>
+<h1 id="STEM-to-the-rescue"><a href="#STEM-to-the-rescue" class="headerlink" title="STEM to the rescue"></a>STEM to the rescue</h1><p><img src="/2026/11/29/Hard-data-for-heat-pumps/thermostat.png" alt="Picture of a smart heating thermostat on a wall"></p>
+<p>I’m a big advocate of STEM for getting people excited about the world around them - bringing different skills together to solve interesting problems. In our case:</p>
+<ul>
+<li><p><strong>S</strong>cience. Mostly some basic physics, like the fact that heat moves from a hot place to a colder one. And this happens faster when the temperature difference is greater - so you lose more heat from the house when it’s colder outside. This is intuitively true, right? For your gas bill, cold days cost more.</p>
+</li>
+<li><p><strong>T</strong>echnology. We can use readily-available home automation tech to record the room temperatures.</p>
+</li>
+<li><p><strong>E</strong>ngineering. In this case, software engineering. We can write some computer programs to collect and process the data, and run simulations on them.</p>
+</li>
+<li><p><strong>M</strong>aths. Maths is everywhere! We’ll use it for our simulations.</p>
+</li>
+</ul>
+<p>This is what we’re going to do:</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/heat_pump_simple_diagram.svg" alt="Diagram showing approach to models"></p>
+<ol>
+<li>Create a theoretical model of the house, with the room dimensions, assumed insulation values, radiator sizes, and some maths to work out the heating required.</li>
+<li>Create an empirical model of the house and its thermal losses, by recording real data on the room heating over several months.</li>
+<li>Combine the above to produce an accurate simulation of what amount of heat pump energy would heat the house.</li>
+</ol>
+<h1 id="Science-the-theoretical-physics-model"><a href="#Science-the-theoretical-physics-model" class="headerlink" title="Science: the theoretical physics model"></a>Science: the theoretical physics model</h1><p>I found an amazing open-source project called <strong>HeatLossJS</strong><a target="_blank" rel="noopener" href="https://github.com/trystanlea/heatlossjs">^2</a> which implements a physics simulation for heat loss in a building. This is likely similar to the software Octopus used when they surveyed my house.</p>
+<p>You enter lots of details about room sizes, radiators, building insulation, and then get answers about how much heat power (now we’re back to kW again) you’ll need. It’s very comprehensive:</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/heatlossjs.png" alt="HeatLossJS web application showing parameters and heat calculation"></p>
+<p>You can see though, this is very easy to get <em>wrong</em>. If you put in the wrong insulation ratings (called “U-values”), either by using an assumed Victorian-era figure (Octopus!) or by guessing from UK building regulations (me) then the numbers will be all over the place.</p>
+<p>Here’s why it’s important:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Older house</th>
+<th>Modern house</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Insulation value (lower is better)</td>
+<td>2.4</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Heat power needed (yearly average)</td>
+<td>4 kW</td>
+<td>0.36 kW</td>
+</tr>
+<tr>
+<td>Yearly heating cost</td>
+<td>£2,400</td>
+<td>£200</td>
+</tr>
+</tbody></table>
+<p>How can we make sure our parameters are right? Well, we can take measurements of the real heat performance of the house, and use those to “tune” the physics model until it matches reality. This is called developing an <em>empirical</em> model. Let’s do that.</p>
+<h1 id="Technology-the-empirical-model"><a href="#Technology-the-empirical-model" class="headerlink" title="Technology: the empirical model"></a>Technology: the empirical model</h1><p>To find out how heat is being gained and lost for each room in the house, we need to take some measurements. I have some smart home tech that’s useful here:</p>
+<ul>
+<li>Gas smart-meter. I have a smart In-Home Display from Hildebrand<a target="_blank" rel="noopener" href="https://www.hildebrand.co.uk/products/ihd-cad">^3</a> that sends a gas usage reading to my Home Assistant software every 30 seconds. This tells me the whole gas use for the house, but I need it calculated per-room. Which leads on to…</li>
+<li>Radiator smart valves. I can monitor how much hot water is being let into each radiator, from 0% to 100%, because they have smart TRVs from Tado<a target="_blank" rel="noopener" href="https://www.tado.com/en-gb/products/radiators">^4</a> which are integrated into Home Assistant. TRV positions are crude, but combined with the gas input they’re a good enough proxy for how the heat splits between rooms.</li>
+<li>Room smart thermostats. Each room has wall-mounted thermostats, also Tado, which means that Home Assistant is recording the room temperatures. This is needed for telling how fast the rooms heat up. But also, less obviously, calculating the heat produced (i.e. gas used) by radiators needs the temperature difference between the radiator and the room’s current air temperature. This corrects the basic ΔT50 rating into real emitted heat power (you can look that up elsewhere).</li>
+</ul>
+<p>So I recorded heating and temperature for every room, every five minutes, for a year. Along with the gas power every 30 seconds. That’s 9 rooms × 2 sensors × 288 readings per day × 365 days &#x3D; <em>nearly 2 million points of real data.</em></p>
+<h1 id="Engineering-software"><a href="#Engineering-software" class="headerlink" title="Engineering (software)"></a>Engineering (software)</h1><p>To bring this all together, I built a computer program called <strong>HeatPlan</strong>. It combines the theoretical and empirical models, tunes one to match the other, and then simulates whatever I ask it to. (The full details are in a section for the nerds at the end.)</p>
+<p>And for fun, I can drive it all using AI - in my case, Claude. Important to stress that the AI isn’t doing the computation. It’s just a convenient way to run the program and interpret the results.</p>
+<h1 id="Back-to-the-meter"><a href="#Back-to-the-meter" class="headerlink" title="Back to the meter"></a>Back to the meter</h1><p>A model is fine, but we need to tie it back to an absolute truth: the gas meter itself. From December 2025 to February 2026 it averaged about 87 kWh per day. A few of those are for hot water, but most is heating - and my old energy bills agreed.</p>
+<p>HeatPlan fitted all the rooms’ heating and cooling together, anchored to that meter reading. Then it adjusted the U-values in the theoretical model until its losses matched the real ones:</p>
+<table>
+<thead>
+<tr>
+<th>Part of the house</th>
+<th>U-value (lower is better)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>External walls</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td>Loft (fixed)</td>
+<td>0.16</td>
+</tr>
+<tr>
+<td>Sloping roof (fixed)</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>Ground floor</td>
+<td>0.53</td>
+</tr>
+<tr>
+<td>Windows (double glazed)</td>
+<td>2.79</td>
+</tr>
+</tbody></table>
+<p>Look at those walls. 0.31 is typical of Building Regulations from around 2005, and better than the 0.45 required when the house was built. A long way from the Victorian 2.4 in the table earlier. Hypothesis 2 is looking healthy.</p>
+<p>Add it all up, and for every degree warmer it is inside than outside, the house leaks about 310-320 Watts. So on a frosty day, when it’s 20 degrees warmer indoors than out, that’s a bit over 6kW. Remember that number.</p>
+<h1 id="In-plain-English"><a href="#In-plain-English" class="headerlink" title="In plain English"></a>In plain English</h1><p>I now have a model of my house which correctly predicts the heating that’s needed for each room, for a given outdoor temperature. So now I can ask it “what if?” questions.</p>
+<p>First question: what if every room was kept properly warm, all the time? I used the standard temperatures that heat pump installers design to (21°C in living rooms, 18°C in bedrooms) and a chilly -3°C outside.</p>
+<p>The answer is <strong>6.4kW</strong>.</p>
+<p>That’s hypothesis 1 dealt with. Even if we heat the whole house, it needs less than half of Octopus’s 15kW.</p>
+<h1 id="A-second-opinion"><a href="#A-second-opinion" class="headerlink" title="A second opinion"></a>A second opinion</h1><p>A year after the Octopus survey, I tried another company that’s got a reputation for decent heat pump surveying. This gave me a table of their calculated heat loss for every room in my house - which I could compare with my own.</p>
+<p>And the headline? They said it was possible to heat my house with a <strong>7kW</strong> heat pump. Which is what my model said too. Hurrah!</p>
+<p>But we differed on <em>how</em>. They recommended no radiator changes at all, and instead just running the water hotter. That works, but as heat pumps are less efficient when making hotter water, it’s more expensive to run. They didn’t give me any hard numbers on how much more expensive that would be, though.</p>
+<p>Which got me wondering. Could I do some modelling, and see what the effect would be if I upgraded certain radiators?</p>
+<h1 id="Leaky-buckets"><a href="#Leaky-buckets" class="headerlink" title="Leaky buckets"></a>Leaky buckets</h1><p>For asking lots of “what if” scenarios for real-world costs, I needed a “digital twin”: a pretend version of my house that I can experiment on without anybody getting cold.</p>
+<p>In my HeatPlan software, I added this feature as a <em>stock and flow</em> simulation. If that’s new to you, picture a leaky bucket:</p>
+<ul>
+<li>The <strong>stock</strong> is the water in the bucket. In our case, it’s the heat stored in each room: the air, walls, floors and furniture.</li>
+<li>The <strong>flows</strong> are water poured in and water leaking out. Here that’s heat arriving from the radiators, and heat escaping through walls, windows and draughts.</li>
+</ul>
+<p>The water level is the room temperature. Pour in more than leaks out, and it rises. Pour in less, and it falls.</p>
+<p>My house is seven leaky buckets (the stairs and both landings count as one), which also leak into each other through the internal walls. And some buckets are bigger than others. A big room full of concrete takes ages to warm up, but holds on to its heat for ages too.</p>
+<h1 id="One-hour-at-a-time"><a href="#One-hour-at-a-time" class="headerlink" title="One hour at a time"></a>One hour at a time</h1><p>Now we set time running. The simulator takes a year of real local weather<a target="_blank" rel="noopener" href="https://open-meteo.com/">^5</a> (November 2025 to October 2026) and steps forward through it one hour at a time. All 8,760 of them. In every hour it goes around this loop:</p>
+<svg viewBox="-8 -8 537.03125 482" style="max-width: 537.03125px;" aria-labelledby="chart-title-mermaid-1795990490526 chart-desc-mermaid-1795990490526" role="img" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid-1795990490526"><title id="chart-title-mermaid-1795990490526"></title><desc id="chart-desc-mermaid-1795990490526"></desc><style>#mermaid-1795990490526 {font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-1795990490526 .error-icon{fill:#552222;}#mermaid-1795990490526 .error-text{fill:#552222;stroke:#552222;}#mermaid-1795990490526 .edge-thickness-normal{stroke-width:2px;}#mermaid-1795990490526 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1795990490526 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1795990490526 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1795990490526 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1795990490526 .marker{fill:#333333;stroke:#333333;}#mermaid-1795990490526 .marker.cross{stroke:#333333;}#mermaid-1795990490526 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-1795990490526 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-1795990490526 .cluster-label text{fill:#333;}#mermaid-1795990490526 .cluster-label span{color:#333;}#mermaid-1795990490526 .label text,#mermaid-1795990490526 span{fill:#333;color:#333;}#mermaid-1795990490526 .node rect,#mermaid-1795990490526 .node circle,#mermaid-1795990490526 .node ellipse,#mermaid-1795990490526 .node polygon,#mermaid-1795990490526 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-1795990490526 .node .label{text-align:center;}#mermaid-1795990490526 .node.clickable{cursor:pointer;}#mermaid-1795990490526 .arrowheadPath{fill:#333333;}#mermaid-1795990490526 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-1795990490526 .flowchart-link{stroke:#333333;fill:none;}#mermaid-1795990490526 .edgeLabel{background-color:#e8e8e8;text-align:center;}#mermaid-1795990490526 .edgeLabel rect{opacity:0.5;background-color:#e8e8e8;fill:#e8e8e8;}#mermaid-1795990490526 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-1795990490526 .cluster text{fill:#333;}#mermaid-1795990490526 .cluster span{color:#333;}#mermaid-1795990490526 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1795990490526 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker orient="auto" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="9" viewBox="0 0 10 10" class="marker flowchart" id="flowchart-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="0" viewBox="0 0 10 10" class="marker flowchart" id="flowchart-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart" id="flowchart-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart" id="flowchart-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart" id="flowchart-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart" id="flowchart-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-A LE-B" id="L-A-B-0" d="M246.76506024096386,33L234.4839043674699,37.166666666666664C222.20274849397592,41.333333333333336,197.64043674698794,49.666666666666664,185.359280873494,58C173.078125,66.33333333333333,173.078125,74.66666666666667,173.078125,78.83333333333333L173.078125,83"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-B LE-C" id="L-B-C-0" d="M173.078125,116L173.078125,120.16666666666667C173.078125,124.33333333333333,173.078125,132.66666666666666,173.078125,141C173.078125,149.33333333333334,173.078125,157.66666666666666,173.078125,161.83333333333334L173.078125,166"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-C LE-D" id="L-C-D-0" d="M173.078125,199L173.078125,204.66666666666666C173.078125,210.33333333333334,173.078125,221.66666666666666,173.078125,233C173.078125,244.33333333333334,173.078125,255.66666666666666,173.078125,261.3333333333333L173.078125,267"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-D LE-E" id="L-D-E-0" d="M173.078125,300L173.078125,304.1666666666667C173.078125,308.3333333333333,173.078125,316.6666666666667,173.078125,325C173.078125,333.3333333333333,173.078125,341.6666666666667,173.078125,345.8333333333333L173.078125,350"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-E LE-F" id="L-E-F-0" d="M169.10222138554218,383L168.09820532128515,387.1666666666667C167.09418925702812,391.3333333333333,165.08615712851406,399.6666666666667,164.08214106425703,408C163.078125,416.3333333333333,163.078125,424.6666666666667,163.078125,428.8333333333333L163.078125,433"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-E LE-G" id="L-E-G-0" d="M225.687405873494,383L238.97257781124497,387.1666666666667C252.25774974899596,391.3333333333333,278.82809362449797,399.6666666666667,304.39442143574297,408C329.960749246988,416.3333333333333,354.5230609939759,424.6666666666667,366.8042168674699,428.8333333333333L379.08537274096386,433"></path><path marker-end="url(#flowchart-pointEnd)" style="fill:none;" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-G LE-A" id="L-G-A-0" d="M431.6946536144578,433L432.69866967871485,428.8333333333333C433.7026857429719,424.6666666666667,435.71071787148594,416.3333333333333,436.71473393574297,405.25C437.71875,394.1666666666667,437.71875,380.3333333333333,437.71875,366.5C437.71875,352.6666666666667,437.71875,338.8333333333333,437.71875,325C437.71875,311.1666666666667,437.71875,297.3333333333333,437.71875,282C437.71875,266.6666666666667,437.71875,249.83333333333334,437.71875,233C437.71875,216.16666666666666,437.71875,199.33333333333334,437.71875,184C437.71875,168.66666666666666,437.71875,154.83333333333334,437.71875,141C437.71875,127.16666666666667,437.71875,113.33333333333333,437.71875,99.5C437.71875,85.66666666666667,437.71875,71.83333333333333,423.4295619979919,60.75C409.1403739959839,49.666666666666664,380.56199799196787,41.333333333333336,366.2728099899598,37.166666666666664L351.9836219879518,33"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(437.71875, 233)" class="edgeLabel"><g transform="translate(-33.359375, -9)" class="label"><foreignObject height="18" width="66.71875"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">next hour</span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(295.3984375, 16.5)" id="flowchart-A-28" class="node default default"><rect height="33" width="331.609375" y="-16.5" x="-165.8046875" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-158.3046875, -9)" style="" class="label"><foreignObject height="18" width="316.609375"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Outside temperature and room temperatures</span></div></foreignObject></g></g><g transform="translate(173.078125, 99.5)" id="flowchart-B-29" class="node default default"><rect height="33" width="220.4375" y="-16.5" x="-110.21875" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-102.71875, -9)" style="" class="label"><foreignObject height="18" width="205.4375"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Heat leaking from each room</span></div></foreignObject></g></g><g transform="translate(173.078125, 182.5)" id="flowchart-C-31" class="node default default"><rect height="33" width="218.65625" y="-16.5" x="-109.328125" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-101.828125, -9)" style="" class="label"><foreignObject height="18" width="203.65625"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Heat each room is asking for</span></div></foreignObject></g></g><g transform="translate(173.078125, 283.5)" id="flowchart-D-33" class="node default default"><rect height="33" width="346.15625" y="-16.5" x="-173.078125" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-165.578125, -9)" style="" class="label"><foreignObject height="18" width="331.15625"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Water temperature the neediest radiator needs</span></div></foreignObject></g></g><g transform="translate(173.078125, 366.5)" id="flowchart-E-35" class="node default default"><rect height="33" width="318.65625" y="-16.5" x="-159.328125" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-151.828125, -9)" style="" class="label"><foreignObject height="18" width="303.65625"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Heat delivered, within the heat pump's limit</span></div></foreignObject></g></g><g transform="translate(163.078125, 449.5)" id="flowchart-F-37" class="node default default"><rect height="33" width="242.65625" y="-16.5" x="-121.328125" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-113.828125, -9)" style="" class="label"><foreignObject height="18" width="227.65625"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">Electricity used, and what it cost</span></div></foreignObject></g></g><g transform="translate(427.71875, 449.5)" id="flowchart-G-39" class="node default default"><rect height="33" width="186.625" y="-16.5" x="-93.3125" ry="0" rx="0" style="" class="basic label-container"></rect><g transform="translate(-85.8125, -9)" style="" class="label"><foreignObject height="18" width="171.625"><div style="display: inline-block; white-space: nowrap;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel">New room temperatures</span></div></foreignObject></g></g></g></g></g></svg>
+
+<p>In words:</p>
+<ol>
+<li><strong>What’s leaking?</strong> Using the tuned model, work out the heat each room is losing right now.</li>
+<li><strong>What does each room want?</strong> Replace what’s leaking, plus a bit extra if it’s below its target temperature (spread over three hours, so we don’t ask for the impossible). Then knock off some free heat from people and appliances.</li>
+<li><strong>How hot must the water be?</strong> For each room, find the water temperature at which its radiators can deliver that much. The highest answer wins.</li>
+<li><strong>Can the heat pump manage it?</strong> If not, reduce the water temperature until it can.</li>
+<li><strong>What did that cost?</strong> Work out the electricity based on that heat pump’s characteristics, and price it at that hour’s tariff.</li>
+<li><strong>Where did the rooms end up?</strong> Update every temperature, and go round again.</li>
+</ol>
+<p>Step 5 hides the crucial bit. A heat pump might give you 4 units of heat for every unit of electricity when making lukewarm water, but only 2.5 when making it hot. That ratio is called the “coefficient of performance” or COP. Cooler radiators mean cheaper heating.</p>
+<p>Running this simulation for a year, here’s the whole year in one picture. Don’t worry about the detail: darker blue in the electricity panel means more power, and in the bottom panel green is efficient and red is less so.</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/year-carpet.png" alt="A year of simulated electricity use, water temperature and efficiency, hour by hour"></p>
+<h1 id="What-temperature-do-we-actually-want"><a href="#What-temperature-do-we-actually-want" class="headerlink" title="What temperature do we actually want?"></a>What temperature do we actually want?</h1><p>Earlier I used the heat pump installer’s standard room temperatures, which follow UK MCS accreditation guidelines. They’re a sensible starting point, but they aren’t how we want to live. So from here on, my digital twin uses the temperatures I eventually settled on:</p>
+<table>
+<thead>
+<tr>
+<th>Room</th>
+<th>Installer standard</th>
+<th>What I settled on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Downstairs</td>
+<td>21°C</td>
+<td>21°C</td>
+</tr>
+<tr>
+<td>Upstairs lounge</td>
+<td>21°C</td>
+<td>21°C</td>
+</tr>
+<tr>
+<td>Study</td>
+<td>21°C</td>
+<td>20°C</td>
+</tr>
+<tr>
+<td>Bedroom</td>
+<td>18°C</td>
+<td>20°C</td>
+</tr>
+<tr>
+<td>Small bedroom</td>
+<td>18°C</td>
+<td>19°C</td>
+</tr>
+<tr>
+<td>Spare room</td>
+<td>18°C</td>
+<td>20°C</td>
+</tr>
+<tr>
+<td>Stairs</td>
+<td>18°C</td>
+<td>17°C</td>
+</tr>
+</tbody></table>
+<p>(How I settled on them is part of the story, so for now the stairs start out at 18°C.)</p>
+<h1 id="The-hungriest-room"><a href="#The-hungriest-room" class="headerlink" title="The hungriest room"></a>The hungriest room</h1><p>There’s a catch. A house has one water temperature for all its radiators, and it has to be hot enough for the <em>neediest</em> room. Every other room just turns its valve down.</p>
+<p>My neediest room was downstairs, where the existing radiators would need water averaging 59.8°C on a -3°C day. Running the year like that, with no radiator changes, came to £1,670 in electricity. That’s our starting line.</p>
+<p>With heat pumps, it’s well known that more radiator area gets the heat out more easily. That means a lower water temperature, and therefore less cost.</p>
+<p>So which radiators should I change? There are hundreds of possibilities. With a digital twin you can try them all:</p>
+<p><strong>Replace lots of them?</strong> My full radiator plan gave the lowest water temperature. But it needs new pipework, so would be very expensive. Rejected.</p>
+<p><strong>Upgrade a few small rooms?</strong> I tried bigger radiators in some of the smaller rooms. Running cost saving: nothing. Downstairs was still demanding hot water, so every radiator in the house still got it.</p>
+<p><strong>Fix the hungriest room?</strong> Adding just one new large radiator downstairs (about 2kW) dropped that room’s requirement from 59.8°C to 47.8°C. It was by far the biggest win from any radiator: well over £200 a year.</p>
+<p>One radiator!</p>
+<h1 id="Whack-a-mole"><a href="#Whack-a-mole" class="headerlink" title="Whack-a-mole"></a>Whack-a-mole</h1><p>But the house as a whole only dropped to 57.2°C. Because as soon as downstairs was happy, the stairs became the neediest room.</p>
+<p>I could add a radiator on the stairs. Or… I could just have the stairs one degree cooler, at 17°C instead of 18°C. That took the house down to 52.1°C, for free.</p>
+<h1 id="A-couple-of-thousand-winters"><a href="#A-couple-of-thousand-winters" class="headerlink" title="A couple of thousand winters"></a>A couple of thousand winters</h1><p>One simulated year answers one question. The real fun starts when you can run another. And another.</p>
+<p>Change one thing, replay the same weather, and compare the totals. By the time I’d finished, I’d run about two thousand simulated years. Each one takes HeatPlan only seconds.</p>
+<p>By trying different combinations of radiator upgrades and room temperatures, I could see how everything was connected. I could stop asking “what does this setup cost?” and start asking “<em>why</em> does it cost that?”</p>
+<h3 id="Who’s-in-charge"><a href="#Who’s-in-charge" class="headerlink" title="Who’s in charge?"></a>Who’s in charge?</h3><p>Remember that the neediest room sets the water temperature for everyone. Which room is that? It turns out the answer depends on the weather.</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/room-in-charge.png" alt="Which room sets the water temperature at each outside temperature, and how close the others are to taking over"></p>
+<p>The top graph shows how hot the water needs to be (the average temperature in the radiators), coloured by whichever room is in charge. In the middle graph, each line shows how many degrees warmer a room could be before it takes charge. Any line below zero is the current boss.</p>
+<p>Three rooms take turns:</p>
+<ul>
+<li><strong>The stairs</strong> when it’s freezing, up to about 0°C outside.</li>
+<li><strong>The spare room</strong> from about 1°C to 3°C.</li>
+<li><strong>Downstairs</strong> from 4°C upwards.</li>
+</ul>
+<p>Now look at the bottom graph. Most of my heat for the year is used when it’s around 6°C outside. So the room in charge on the coldest day isn’t the one in charge for most of the bill. Downstairs is.</p>
+<h3 id="The-price-of-a-degree"><a href="#The-price-of-a-degree" class="headerlink" title="The price of a degree"></a>The price of a degree</h3><p>Next, the question every household argues about: what does one more degree cost?</p>
+<p>I took one room at a time, moved its target from three degrees cooler to four degrees warmer, and simulated a full year at every step. That’s about fifty years for one graph.</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/price-per-degree.png" alt="Change in yearly cost as each room is set cooler or warmer, one room at a time"></p>
+<p>(A “K” on the graph is simply one degree of difference.)</p>
+<p>The solid lines show what the simulation says it costs. The dashed lines show what you’d expect if you only paid for the extra heat. Where a solid line bends sharply upwards, that room has taken charge, and now the whole house is paying to run hotter.</p>
+<p>Here’s the price of the first extra degree in each room, per year (give or take a pound of rounding):</p>
+<table>
+<thead>
+<tr>
+<th>Room</th>
+<th>One degree warmer</th>
+<th>…of which extra heat</th>
+<th>…of which lost efficiency</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Downstairs</td>
+<td>£134</td>
+<td>£60</td>
+<td>£74</td>
+</tr>
+<tr>
+<td>Spare room</td>
+<td>£60</td>
+<td>£10</td>
+<td>£50</td>
+</tr>
+<tr>
+<td>Stairs</td>
+<td>£34</td>
+<td>£20</td>
+<td>£13</td>
+</tr>
+<tr>
+<td>Bedroom</td>
+<td>£18</td>
+<td>£19</td>
+<td>-£1</td>
+</tr>
+<tr>
+<td>Upstairs lounge</td>
+<td>£15</td>
+<td>£20</td>
+<td>-£5</td>
+</tr>
+<tr>
+<td>Small bedroom</td>
+<td>£7</td>
+<td>£9</td>
+<td>-£2</td>
+</tr>
+<tr>
+<td>Study</td>
+<td>£7</td>
+<td>£8</td>
+<td>-£1</td>
+</tr>
+</tbody></table>
+<p>Look at the spare room. Only £10 of its £60 is heat for the spare room. The rest is the price of making <em>every</em> radiator’s water hotter.</p>
+<p>Whereas in the study, turn it up. It barely matters.</p>
+<p>(Yes, some of those efficiency figures are negative. Nudge up a room that isn’t in charge, and the house as a whole gets very slightly more efficient.)</p>
+<p>It works in reverse too, but not equally. A degree off downstairs saves about £100 a year. Turning the spare room down by three degrees saves barely £25.</p>
+<h3 id="Where-the-money-goes"><a href="#Where-the-money-goes" class="headerlink" title="Where the money goes"></a>Where the money goes</h3><p>Last one, for the keen. This splits the cost of that extra degree by the weather outside at the time.</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/price-by-weather.png" alt="The yearly cost of one extra degree in each room, split by outside temperature into extra heat and lost efficiency"></p>
+<p>The grey bars are the extra heat. The coloured bars are the efficiency penalty. And the penalty only really piles up where a room is in charge, or close to it (the shaded areas). The “who’s in charge” graph and the bill agree with each other.</p>
+<h1 id="The-warmer-is-cheaper-surprise"><a href="#The-warmer-is-cheaper-surprise" class="headerlink" title="The warmer-is-cheaper surprise"></a>The warmer-is-cheaper surprise</h1><p>My favourite result was in the bedrooms. Had I left two of them at the installer’s 18°C, the house would have needed water at 53.7°C. Making them <em>warmer</em> is part of how it gets down to 52.1°C, for about £2 a year. At 18°C they’d been quietly drawing heat through the internal walls from the stairs and spare room, which were the very rooms setting the water temperature. (This one relies on my internal wall figures, which I haven’t tuned against real data, so I hold it a bit more loosely.)</p>
+<p>You wouldn’t find that one room at a time on the back of an envelope. You need all the buckets leaking into each other.</p>
+<h1 id="Should-we-turn-it-down-at-night"><a href="#Should-we-turn-it-down-at-night" class="headerlink" title="Should we turn it down at night?"></a>Should we turn it down at night?</h1><p>Everyone knows you save money by turning the heating down when you don’t need it. So I tested it.</p>
+<p>Our electricity tariff is 6.6p per kWh overnight and 34.95p in the day. I tried turning rooms down overnight or during the day, and I also tried the opposite: turning the whole house <em>up</em> by one degree between 11:30pm and 5:30am.</p>
+<p>The boost won. It stores cheap heat in the fabric of the house. The heat pump is actually a bit less efficient, because it’s working harder overnight, but the electricity is so much cheaper that it doesn’t matter: £1,401 a year became £1,161.</p>
+<p>And turning it down? With a quick three-hour warm-up afterwards, my biggest setbacks pushed the bill up to nearly £2,000, because the heat pump has to run very hot to recover. Even with a gentle 24-hour recovery they didn’t beat the boost.</p>
+<p>A bigger boost of two degrees saved only another £37, so I stuck with one.</p>
+<h1 id="So-which-heat-pump"><a href="#So-which-heat-pump" class="headerlink" title="So which heat pump?"></a>So which heat pump?</h1><p>Putting it all together. Every row uses my settled room temperatures (with the stairs at 18°C until the third row):</p>
+<table>
+<thead>
+<tr>
+<th>Step (each adds to the one above)</th>
+<th>Average radiator water temperature at -3°C</th>
+<th>Cost per year</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Heat pump with today’s radiators</td>
+<td>59.8°C</td>
+<td>£1,670</td>
+</tr>
+<tr>
+<td>One tall radiator downstairs</td>
+<td>57.2°C</td>
+<td>£1,438</td>
+</tr>
+<tr>
+<td>Stairs at 17°C</td>
+<td>52.1°C</td>
+<td>£1,401</td>
+</tr>
+<tr>
+<td>One degree overnight boost</td>
+<td>52.1°C</td>
+<td>£1,161</td>
+</tr>
+</tbody></table>
+<p>That final design means the heat pump sends out water at about 55°C on the coldest design day. (Why not 52.1? Because that’s the average water temperature needed, so it has to start off at the heat pump a little bit warmer than that.)</p>
+<p>And how much heat does the house need? Still about 6.4kW at -3°C with my settled temperatures (the warmer bedrooms and the cooler stairs and study nearly cancel out). Take off the free heat from people and appliances, and the heat pump has to supply about 6kW.</p>
+<p>So why not a 6kW heat pump, or the second surveyor’s 7kW? Because the number on the box isn’t what you get. The heat pump I’m looking at is sold as “8kW”, but at these water temperatures it delivers just under 7kW. That’s the headroom I want.</p>
+<p>What if it gets colder? At -5°C it only just keeps up, with next to nothing to spare. But that’s rare here: on average about 3 hours a year. I know this from my accurate historic data. (We also have 2kW of electric underfloor heating that we could use if there’s extreme cold.)</p>
+<p>So, an 8kW heat pump. Not 15.</p>
+<h1 id="For-the-tech-nerds"><a href="#For-the-tech-nerds" class="headerlink" title="For the tech nerds"></a>For the tech nerds</h1><p>(Everyone else: you can start reading again at the next heading.)</p>
+<p>Here’s how my HeatPlan software fits together:</p>
+<p><img src="/2026/11/29/Hard-data-for-heat-pumps/heatplan-architecture.svg" alt="Diagram of HeatPlan: measurements and Home Assistant readings feed a heat transfer model and a tuner; the tuned model goes into a simulator, which I drive through an API, an MCP server and Claude"></p>
+<ul>
+<li><strong>The model</strong> is my own rebuild of HeatLossJS in .NET. It knows which rooms share walls, floors and ceilings, so heat can move between them.</li>
+<li><strong>The tuner</strong> is a separate service. It fits all the rooms to a winter of readings, then nudges the insulation values (U-values) and air change rates until the physics agrees.</li>
+<li><strong>The simulator</strong> bundles up the tuned model, so I can change one thing at a time and replay the weather.</li>
+<li><strong>The API and MCP server</strong> put the simulator within Claude’s reach. MCP (Model Context Protocol) is a standard way of giving an AI tools to use.</li>
+</ul>
+<p>That last part became my method for trying things out. I’d ask a question in plain English, Claude would set up the runs, HeatPlan would do the sums, and then I’d ask the next question.</p>
+<h1 id="Being-fair-to-Octopus"><a href="#Being-fair-to-Octopus" class="headerlink" title="Being fair to Octopus"></a>Being fair to Octopus</h1><p>I admire the way Octopus go about things. They lead the field in being innovative - I can attest first-hand having attended their tech summit last year. They have a real desire to help us reduce carbon emissions. They’ve got nice open APIs so nerds like me can connect Home Assistant to them.</p>
+<p>And when it comes to heat pumps, they’re doing it at scale. I reckon this means following an 80&#x2F;20 rule: focus on the 80% that are easy to do, and get them done quickly. For the 20% where houses are a bit awkward - mine is one of them - it’s not worth sacrificing the speed of the whole rollout. A quick, cautious rule of thumb makes sense when you’ve got thousands of homes to get through.</p>
+<p>I’ve only got one home to get through. So I <em>could</em> afford to science the shizz out of it.</p>
+<h1 id="Fancy-a-survey-of-your-own"><a href="#Fancy-a-survey-of-your-own" class="headerlink" title="Fancy a survey of your own?"></a>Fancy a survey of your own?</h1><p>I’d recommend both of the companies in this story. They each have their advantages.</p>
+<p><strong><a target="_blank" rel="noopener" href="https://octopus.energy/heat-pump-explore/">Octopus Energy</a></strong> are rolling out heat pumps at scale. If your house is one of the straightforward ones, they’re a great place to start. And when mine wasn’t, they refunded my survey fee incredibly promptly. If you switch to Octopus, use <a target="_blank" rel="noopener" href="https://share.octopus.energy/bold-mink-613">my referral link</a> and we’ll both get £50.</p>
+<p><strong><a target="_blank" rel="noopener" href="https://www.heatgeek.com/">Heat Geek</a></strong> is how I booked my second survey, with one of their installers. I got a room-by-room table of heat loss, and a way to heat my slightly awkward house with a 7kW heat pump. If you’d like to try them, use my referral code <strong>ODI4E0MA</strong> to get £100 off your survey. (The first letter is an “oh”, and the sixth is a “zero”.) In the interests of fairness: I get £100 too, so we both win.</p>
+<h1 id="What-next"><a href="#What-next" class="headerlink" title="What next?"></a>What next?</h1><p>This is, for now, all just a prediction. I’ll do another post after we’ve had a year of the heat pump running - and compare its actual performance to the theory.</p>
+<link rel="stylesheet" href="/css/spoiler.css" type="text/css"><script src="/js/spoiler.js" type="text/javascript" async></script>
+      
+    </div>
+    
+    
+    
+  </div>
+</article>
+
+
+
+  
     <article id="post-Collections-Classes-Clocks" class="article article-type-post" itemprop="blogPost" itemscope>
   <div class="article-inner">
     
@@ -427,7 +803,7 @@
 <p>Good software development is as equally about human culture and practices, as it is about technology.</p>
 <p>Maybe even more so.</p>
 <h1 id="Timeline"><a href="#Timeline" class="headerlink" title="Timeline"></a>Timeline</h1><p>To round this off, I thought I’d try illustrating the sheer size of the Horizon project by showing how long it took to build… And how long Sub Postmasters waited for justice.</p>
-<svg viewBox="-211.078125 -18 989.078125 500.45172119140625" aria-labelledby="chart-title-mermaid-1709408190238 chart-desc-mermaid-1709408190238" role="img" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="989.078125" id="mermaid-1709408190238"><title id="chart-title-mermaid-1709408190238"></title><desc id="chart-desc-mermaid-1709408190238"></desc><style>#mermaid-1709408190238 {font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-1709408190238 .error-icon{fill:hsl(220.5882352941, 100%, 98.3333333333%);}#mermaid-1709408190238 .error-text{fill:rgb(8.5000000002, 5.7500000001, 0);stroke:rgb(8.5000000002, 5.7500000001, 0);}#mermaid-1709408190238 .edge-thickness-normal{stroke-width:2px;}#mermaid-1709408190238 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1709408190238 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1709408190238 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1709408190238 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1709408190238 .marker{fill:#0b0b0b;stroke:#0b0b0b;}#mermaid-1709408190238 .marker.cross{stroke:#0b0b0b;}#mermaid-1709408190238 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-1709408190238 .commit-id,#mermaid-1709408190238 .commit-msg,#mermaid-1709408190238 .branch-label{fill:lightgrey;color:lightgrey;font-family:'trebuchet ms',verdana,arial,sans-serif;font-family:var(--mermaid-font-family);}#mermaid-1709408190238 .branch-label0{fill:#333;}#mermaid-1709408190238 .commit0{stroke:hsl(40.5882352941, 100%, 68.3333333333%);fill:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight0{stroke:rgb(0, 52.2500000001, 161.5000000002);fill:rgb(0, 52.2500000001, 161.5000000002);}#mermaid-1709408190238 .label0{fill:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow0{stroke:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label1{fill:#333;}#mermaid-1709408190238 .commit1{stroke:hsl(-79.4117647059, 100%, 68.3333333333%);fill:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight1{stroke:rgb(52.2500000001, 161.5000000002, 0);fill:rgb(52.2500000001, 161.5000000002, 0);}#mermaid-1709408190238 .label1{fill:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow1{stroke:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label2{fill:#333;}#mermaid-1709408190238 .commit2{stroke:hsl(220.5882352941, 100%, 73.3333333333%);fill:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1709408190238 .commit-highlight2{stroke:rgb(136.0000000002, 92.0000000001, 0);fill:rgb(136.0000000002, 92.0000000001, 0);}#mermaid-1709408190238 .label2{fill:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1709408190238 .arrow2{stroke:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1709408190238 .branch-label3{fill:#333;}#mermaid-1709408190238 .commit3{stroke:hsl(10.5882352941, 100%, 68.3333333333%);fill:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight3{stroke:rgb(0, 133.0000000002, 161.5000000002);fill:rgb(0, 133.0000000002, 161.5000000002);}#mermaid-1709408190238 .label3{fill:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow3{stroke:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label4{fill:#333;}#mermaid-1709408190238 .commit4{stroke:hsl(-19.4117647059, 100%, 68.3333333333%);fill:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight4{stroke:rgb(0, 161.5000000002, 109.2500000001);fill:rgb(0, 161.5000000002, 109.2500000001);}#mermaid-1709408190238 .label4{fill:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow4{stroke:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label5{fill:#333;}#mermaid-1709408190238 .commit5{stroke:hsl(-49.4117647059, 100%, 68.3333333333%);fill:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight5{stroke:rgb(0, 161.5000000002, 28.5);fill:rgb(0, 161.5000000002, 28.5);}#mermaid-1709408190238 .label5{fill:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow5{stroke:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label6{fill:#333;}#mermaid-1709408190238 .commit6{stroke:hsl(100.5882352941, 100%, 68.3333333333%);fill:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight6{stroke:rgb(109.2500000001, 0, 161.5000000002);fill:rgb(109.2500000001, 0, 161.5000000002);}#mermaid-1709408190238 .label6{fill:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow6{stroke:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch-label7{fill:#333;}#mermaid-1709408190238 .commit7{stroke:hsl(160.5882352941, 100%, 68.3333333333%);fill:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .commit-highlight7{stroke:rgb(161.5000000002, 0, 52.2500000001);fill:rgb(161.5000000002, 0, 52.2500000001);}#mermaid-1709408190238 .label7{fill:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .arrow7{stroke:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1709408190238 .branch{stroke-width:1;stroke:#0b0b0b;stroke-dasharray:2;}#mermaid-1709408190238 .commit-label{font-size:10px;fill:rgb(11.0000000001, 34.0000000002, 0);}#mermaid-1709408190238 .commit-label-bkg{font-size:10px;fill:hsl(-79.4117647059, 100%, 93.3333333333%);opacity:0.5;}#mermaid-1709408190238 .tag-label{font-size:10px;fill:#333;}#mermaid-1709408190238 .tag-label-bkg{fill:#fff4dd;stroke:hsl(40.5882352941, 60%, 83.3333333333%);}#mermaid-1709408190238 .tag-hole{fill:#333;}#mermaid-1709408190238 .commit-merge{stroke:#fff4dd;fill:#fff4dd;}#mermaid-1709408190238 .commit-reverse{stroke:#fff4dd;fill:#fff4dd;stroke-width:3;}#mermaid-1709408190238 .commit-highlight-inner{stroke:#fff4dd;fill:#fff4dd;}#mermaid-1709408190238 .arrow{stroke-width:8;stroke-linecap:round;fill:none;}:root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><g class="commit-bullets"></g><g class="commit-labels"></g><g><line class="branch branch0" y2="0" x2="800" y1="0" x1="0"></line><rect transform="translate(-19, -8.5)" height="21" width="106.59375" y="-0.5" x="-122.59375" ry="4" rx="4" class="branchLabelBkg label0"></rect><g class="branchLabel"><g transform="translate(-132.59375, -9.5)" class="label branch-label0"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Government</tspan></text></g></g><line class="branch branch1" y2="90" x2="800" y1="90" x1="0"></line><rect transform="translate(-19, 81)" height="22" width="138.078125" y="-1" x="-154.078125" ry="4" rx="4" class="branchLabelBkg label1"></rect><g class="branchLabel"><g transform="translate(-164.078125, 80)" class="label branch-label1"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Benefits_Agency</tspan></text></g></g><line class="branch branch2" y2="180" x2="800" y1="180" x1="0"></line><rect transform="translate(-19, 171)" height="22" width="100.515625" y="-1" x="-116.515625" ry="4" rx="4" class="branchLabelBkg label2"></rect><g class="branchLabel"><g transform="translate(-126.515625, 170)" class="label branch-label2"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Post_Office</tspan></text></g></g><line class="branch branch3" y2="270" x2="800" y1="270" x1="0"></line><rect transform="translate(-19, 261.5)" height="21" width="43" y="-0.5" x="-59" ry="4" rx="4" class="branchLabelBkg label3"></rect><g class="branchLabel"><g transform="translate(-69, 260.5)" class="label branch-label3"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">ICL</tspan></text></g></g><line class="branch branch4" y2="360" x2="800" y1="360" x1="0"></line><rect transform="translate(-19, 351.5)" height="21" width="65.125" y="-0.5" x="-81.125" ry="4" rx="4" class="branchLabelBkg label4"></rect><g class="branchLabel"><g transform="translate(-91.125, 350.5)" class="label branch-label4"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Fujitsu</tspan></text></g></g></g><g class="commit-arrows"><path class="arrow arrow2" d="M 10 0 L 10 160 A 20 20, 0, 0, 0, 30 180 L 60 180"></path><path class="arrow arrow2" d="M 60 180 L 60 180  60 180 L 110 180"></path><path class="arrow arrow3" d="M 10 0 L 10 250 A 20 20, 0, 0, 0, 30 270 L 160 270"></path><path class="arrow arrow2" d="M 110 180 L 110 180  110 180 L 210 180"></path><path class="arrow arrow2" d="M 210 180 L 210 180  210 180 L 260 180"></path><path class="arrow arrow1" d="M 10 0 L 10 70 A 20 20, 0, 0, 0, 30 90 L 310 90"></path><path class="arrow arrow0" d="M 10 0 L 10 0  10 0 L 360 0"></path><path class="arrow arrow1" d="M 310 90 L 340 90 A 20 20, 0, 0, 0, 360 70 L 360 0"></path><path class="arrow arrow0" d="M 360 0 L 360 0  360 0 L 410 0"></path><path class="arrow arrow2" d="M 260 180 L 260 180  260 180 L 460 180"></path><path class="arrow arrow4" d="M 160 270 L 160 340 A 20 20, 0, 0, 0, 180 360 L 510 360"></path><path class="arrow arrow4" d="M 510 360 L 510 360  510 360 L 560 360"></path><path class="arrow arrow2" d="M 460 180 L 460 180  460 180 L 610 180"></path><path class="arrow arrow2" d="M 610 180 L 610 180  610 180 L 660 180"></path><path class="arrow arrow2" d="M 660 180 L 660 180  660 180 L 710 180"></path><path class="arrow arrow2" d="M 710 180 L 710 180  710 180 L 760 180"></path></g><g class="commit-bullets"><circle class="commit Procurement (1995) commit0" r="10" cy="0" cx="10"></circle><circle class="commit Trial roll-out (1995) commit2" r="10" cy="180" cx="60"></circle><circle class="commit Bugs reported (1995) commit2" r="10" cy="180" cx="110"></circle><circle class="commit Fujitsu acquire ICL (1998) commit3" r="10" cy="270" cx="160"></circle><circle class="commit National roll-out (1999) commit2" r="10" cy="180" cx="210"></circle><circle class="commit Widespread prosecutions (1999-) commit2" r="10" cy="180" cx="260"></circle><circle class="commit Cancelled (1999) commit1" r="10" cy="90" cx="310"></circle><circle class="commit 7-a369ab7 commit0" r="9" cy="0" cx="360"></circle><circle class="commit commit-merge 7-a369ab7 commit0" r="6" cy="0" cx="360"></circle><circle class="commit Parliamentary review (1999) commit0" r="10" cy="0" cx="410"></circle><circle class="commit Widespread prosecutions of SPMs (1999) commit2" r="10" cy="180" cx="460"></circle><circle class="commit ICL rebrand as Fujitsu (2001) commit4" r="10" cy="360" cx="510"></circle><circle class="commit Full roll-out (2001) commit4" r="10" cy="360" cx="560"></circle><circle class="commit Media reports SPM mistreatment (2009) commit2" r="10" cy="180" cx="610"></circle><circle class="commit Parliamentary orders a review (2012) commit2" r="10" cy="180" cx="660"></circle><circle class="commit Review cancelled before publication (2015) commit2" r="10" cy="180" cx="710"></circle><circle class="commit SPMs bring legal action (2017) commit2" r="10" cy="180" cx="760"></circle></g><g class="commit-labels"><g transform="translate(-45.09625, 40.238749999999996) rotate(-45, 0, 0)"><rect height="15" width="92.9375" y="13.5" x="-36.46875" class="commit-label-bkg"></rect><text class="commit-label" y="25" x="-34.46875">Procurement (1995)</text></g><g transform="translate(-43.2615625, 38.597187500000004) rotate(-45, 50, 180)"><rect height="15" width="88.109375" y="193.5" x="15.9453125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="17.9453125">Trial roll-out (1995)</text></g><g transform="translate(-47.2159375, 42.1353125) rotate(-45, 100, 180)"><rect height="15" width="98.515625" y="193.5" x="60.7421875" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="62.7421875">Bugs reported (1995)</text></g><g transform="translate(-54.88125, 48.993750000000006) rotate(-45, 150, 270)"><rect height="15" width="118.6875" y="283.5" x="100.65625" class="commit-label-bkg"></rect><text class="commit-label" y="295" x="102.65625">Fujitsu acquire ICL (1998)</text></g><g transform="translate(-49.953125, 44.584374999999994) rotate(-45, 200, 180)"><rect height="15" width="105.71875" y="193.5" x="157.140625" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="159.140625">National roll-out (1999)</text></g><g transform="translate(-67.48656249999999, 60.2721875) rotate(-45, 250, 180)"><rect height="15" width="151.859375" y="193.5" x="184.0703125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="186.0703125">Widespread prosecutions (1999-)</text></g><g transform="translate(-40.2453125, 35.8984375) rotate(-45, 300, 90)"><rect height="15" width="80.171875" y="103.5" x="269.9140625" class="commit-label-bkg"></rect><text class="commit-label" y="115" x="271.9140625">Cancelled (1999)</text></g><g transform="translate(-58.82375, 52.52125) rotate(-45, 400, 0)"><rect height="15" width="129.0625" y="13.5" x="345.46875" class="commit-label-bkg"></rect><text class="commit-label" y="25" x="347.46875">Parliamentary review (1999)</text></g><g transform="translate(-81.635625, 72.93187499999999) rotate(-45, 450, 180)"><rect height="15" width="189.09375" y="193.5" x="365.453125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="367.453125">Widespread prosecutions of SPMs (1999)</text></g><g transform="translate(-60.5871875, 54.0990625) rotate(-45, 500, 360)"><rect height="15" width="133.703125" y="373.5" x="443.1484375" class="commit-label-bkg"></rect><text class="commit-label" y="385" x="445.1484375">ICL rebrand as Fujitsu (2001)</text></g><g transform="translate(-42.139375, 37.593125) rotate(-45, 550, 360)"><rect height="15" width="85.15625" y="373.5" x="517.421875" class="commit-label-bkg"></rect><text class="commit-label" y="385" x="519.421875">Full roll-out (2001)</text></g><g transform="translate(-78.880625, 70.46687499999999) rotate(-45, 600, 180)"><rect height="15" width="181.84375" y="193.5" x="519.078125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="521.078125">Media reports SPM mistreatment (2009)</text></g><g transform="translate(-73.8159375, 65.93531250000001) rotate(-45, 650, 180)"><rect height="15" width="168.515625" y="193.5" x="575.7421875" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="577.7421875">Parliamentary orders a review (2012)</text></g><g transform="translate(-83.96906249999999, 75.0196875) rotate(-45, 700, 180)"><rect height="15" width="195.234375" y="193.5" x="612.3828125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="614.3828125">Review cancelled before publication (2015)</text></g><g transform="translate(-63.265, 56.495) rotate(-45, 750, 180)"><rect height="15" width="140.75" y="193.5" x="689.625" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="691.625">SPMs bring legal action (2017)</text></g></g></svg>
+<svg viewBox="-211.078125 -18 989.078125 500.45172119140625" aria-labelledby="chart-title-mermaid-1795990490482 chart-desc-mermaid-1795990490482" role="img" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="989.078125" id="mermaid-1795990490482"><title id="chart-title-mermaid-1795990490482"></title><desc id="chart-desc-mermaid-1795990490482"></desc><style>#mermaid-1795990490482 {font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-1795990490482 .error-icon{fill:hsl(220.5882352941, 100%, 98.3333333333%);}#mermaid-1795990490482 .error-text{fill:rgb(8.5000000002, 5.7500000001, 0);stroke:rgb(8.5000000002, 5.7500000001, 0);}#mermaid-1795990490482 .edge-thickness-normal{stroke-width:2px;}#mermaid-1795990490482 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1795990490482 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1795990490482 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1795990490482 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1795990490482 .marker{fill:#0b0b0b;stroke:#0b0b0b;}#mermaid-1795990490482 .marker.cross{stroke:#0b0b0b;}#mermaid-1795990490482 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-1795990490482 .commit-id,#mermaid-1795990490482 .commit-msg,#mermaid-1795990490482 .branch-label{fill:lightgrey;color:lightgrey;font-family:'trebuchet ms',verdana,arial,sans-serif;font-family:var(--mermaid-font-family);}#mermaid-1795990490482 .branch-label0{fill:#333;}#mermaid-1795990490482 .commit0{stroke:hsl(40.5882352941, 100%, 68.3333333333%);fill:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight0{stroke:rgb(0, 52.2500000001, 161.5000000002);fill:rgb(0, 52.2500000001, 161.5000000002);}#mermaid-1795990490482 .label0{fill:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow0{stroke:hsl(40.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label1{fill:#333;}#mermaid-1795990490482 .commit1{stroke:hsl(-79.4117647059, 100%, 68.3333333333%);fill:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight1{stroke:rgb(52.2500000001, 161.5000000002, 0);fill:rgb(52.2500000001, 161.5000000002, 0);}#mermaid-1795990490482 .label1{fill:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow1{stroke:hsl(-79.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label2{fill:#333;}#mermaid-1795990490482 .commit2{stroke:hsl(220.5882352941, 100%, 73.3333333333%);fill:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1795990490482 .commit-highlight2{stroke:rgb(136.0000000002, 92.0000000001, 0);fill:rgb(136.0000000002, 92.0000000001, 0);}#mermaid-1795990490482 .label2{fill:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1795990490482 .arrow2{stroke:hsl(220.5882352941, 100%, 73.3333333333%);}#mermaid-1795990490482 .branch-label3{fill:#333;}#mermaid-1795990490482 .commit3{stroke:hsl(10.5882352941, 100%, 68.3333333333%);fill:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight3{stroke:rgb(0, 133.0000000002, 161.5000000002);fill:rgb(0, 133.0000000002, 161.5000000002);}#mermaid-1795990490482 .label3{fill:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow3{stroke:hsl(10.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label4{fill:#333;}#mermaid-1795990490482 .commit4{stroke:hsl(-19.4117647059, 100%, 68.3333333333%);fill:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight4{stroke:rgb(0, 161.5000000002, 109.2500000001);fill:rgb(0, 161.5000000002, 109.2500000001);}#mermaid-1795990490482 .label4{fill:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow4{stroke:hsl(-19.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label5{fill:#333;}#mermaid-1795990490482 .commit5{stroke:hsl(-49.4117647059, 100%, 68.3333333333%);fill:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight5{stroke:rgb(0, 161.5000000002, 28.5);fill:rgb(0, 161.5000000002, 28.5);}#mermaid-1795990490482 .label5{fill:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow5{stroke:hsl(-49.4117647059, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label6{fill:#333;}#mermaid-1795990490482 .commit6{stroke:hsl(100.5882352941, 100%, 68.3333333333%);fill:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight6{stroke:rgb(109.2500000001, 0, 161.5000000002);fill:rgb(109.2500000001, 0, 161.5000000002);}#mermaid-1795990490482 .label6{fill:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow6{stroke:hsl(100.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch-label7{fill:#333;}#mermaid-1795990490482 .commit7{stroke:hsl(160.5882352941, 100%, 68.3333333333%);fill:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .commit-highlight7{stroke:rgb(161.5000000002, 0, 52.2500000001);fill:rgb(161.5000000002, 0, 52.2500000001);}#mermaid-1795990490482 .label7{fill:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .arrow7{stroke:hsl(160.5882352941, 100%, 68.3333333333%);}#mermaid-1795990490482 .branch{stroke-width:1;stroke:#0b0b0b;stroke-dasharray:2;}#mermaid-1795990490482 .commit-label{font-size:10px;fill:rgb(11.0000000001, 34.0000000002, 0);}#mermaid-1795990490482 .commit-label-bkg{font-size:10px;fill:hsl(-79.4117647059, 100%, 93.3333333333%);opacity:0.5;}#mermaid-1795990490482 .tag-label{font-size:10px;fill:#333;}#mermaid-1795990490482 .tag-label-bkg{fill:#fff4dd;stroke:hsl(40.5882352941, 60%, 83.3333333333%);}#mermaid-1795990490482 .tag-hole{fill:#333;}#mermaid-1795990490482 .commit-merge{stroke:#fff4dd;fill:#fff4dd;}#mermaid-1795990490482 .commit-reverse{stroke:#fff4dd;fill:#fff4dd;stroke-width:3;}#mermaid-1795990490482 .commit-highlight-inner{stroke:#fff4dd;fill:#fff4dd;}#mermaid-1795990490482 .arrow{stroke-width:8;stroke-linecap:round;fill:none;}:root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><g class="commit-bullets"></g><g class="commit-labels"></g><g><line class="branch branch0" y2="0" x2="800" y1="0" x1="0"></line><rect transform="translate(-19, -8.5)" height="21" width="106.59375" y="-0.5" x="-122.59375" ry="4" rx="4" class="branchLabelBkg label0"></rect><g class="branchLabel"><g transform="translate(-132.59375, -9.5)" class="label branch-label0"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Government</tspan></text></g></g><line class="branch branch1" y2="90" x2="800" y1="90" x1="0"></line><rect transform="translate(-19, 81)" height="22" width="138.078125" y="-1" x="-154.078125" ry="4" rx="4" class="branchLabelBkg label1"></rect><g class="branchLabel"><g transform="translate(-164.078125, 80)" class="label branch-label1"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Benefits_Agency</tspan></text></g></g><line class="branch branch2" y2="180" x2="800" y1="180" x1="0"></line><rect transform="translate(-19, 171)" height="22" width="100.515625" y="-1" x="-116.515625" ry="4" rx="4" class="branchLabelBkg label2"></rect><g class="branchLabel"><g transform="translate(-126.515625, 170)" class="label branch-label2"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Post_Office</tspan></text></g></g><line class="branch branch3" y2="270" x2="800" y1="270" x1="0"></line><rect transform="translate(-19, 261.5)" height="21" width="43" y="-0.5" x="-59" ry="4" rx="4" class="branchLabelBkg label3"></rect><g class="branchLabel"><g transform="translate(-69, 260.5)" class="label branch-label3"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">ICL</tspan></text></g></g><line class="branch branch4" y2="360" x2="800" y1="360" x1="0"></line><rect transform="translate(-19, 351.5)" height="21" width="65.125" y="-0.5" x="-81.125" ry="4" rx="4" class="branchLabelBkg label4"></rect><g class="branchLabel"><g transform="translate(-91.125, 350.5)" class="label branch-label4"><text><tspan class="row" x="0" dy="1em" xml:space="preserve">Fujitsu</tspan></text></g></g></g><g class="commit-arrows"><path class="arrow arrow2" d="M 10 0 L 10 160 A 20 20, 0, 0, 0, 30 180 L 60 180"></path><path class="arrow arrow2" d="M 60 180 L 60 180  60 180 L 110 180"></path><path class="arrow arrow3" d="M 10 0 L 10 250 A 20 20, 0, 0, 0, 30 270 L 160 270"></path><path class="arrow arrow2" d="M 110 180 L 110 180  110 180 L 210 180"></path><path class="arrow arrow2" d="M 210 180 L 210 180  210 180 L 260 180"></path><path class="arrow arrow1" d="M 10 0 L 10 70 A 20 20, 0, 0, 0, 30 90 L 310 90"></path><path class="arrow arrow0" d="M 10 0 L 10 0  10 0 L 360 0"></path><path class="arrow arrow1" d="M 310 90 L 340 90 A 20 20, 0, 0, 0, 360 70 L 360 0"></path><path class="arrow arrow0" d="M 360 0 L 360 0  360 0 L 410 0"></path><path class="arrow arrow2" d="M 260 180 L 260 180  260 180 L 460 180"></path><path class="arrow arrow4" d="M 160 270 L 160 340 A 20 20, 0, 0, 0, 180 360 L 510 360"></path><path class="arrow arrow4" d="M 510 360 L 510 360  510 360 L 560 360"></path><path class="arrow arrow2" d="M 460 180 L 460 180  460 180 L 610 180"></path><path class="arrow arrow2" d="M 610 180 L 610 180  610 180 L 660 180"></path><path class="arrow arrow2" d="M 660 180 L 660 180  660 180 L 710 180"></path><path class="arrow arrow2" d="M 710 180 L 710 180  710 180 L 760 180"></path></g><g class="commit-bullets"><circle class="commit Procurement (1995) commit0" r="10" cy="0" cx="10"></circle><circle class="commit Trial roll-out (1995) commit2" r="10" cy="180" cx="60"></circle><circle class="commit Bugs reported (1995) commit2" r="10" cy="180" cx="110"></circle><circle class="commit Fujitsu acquire ICL (1998) commit3" r="10" cy="270" cx="160"></circle><circle class="commit National roll-out (1999) commit2" r="10" cy="180" cx="210"></circle><circle class="commit Widespread prosecutions (1999-) commit2" r="10" cy="180" cx="260"></circle><circle class="commit Cancelled (1999) commit1" r="10" cy="90" cx="310"></circle><circle class="commit 7-b1d27d2 commit0" r="9" cy="0" cx="360"></circle><circle class="commit commit-merge 7-b1d27d2 commit0" r="6" cy="0" cx="360"></circle><circle class="commit Parliamentary review (1999) commit0" r="10" cy="0" cx="410"></circle><circle class="commit Widespread prosecutions of SPMs (1999) commit2" r="10" cy="180" cx="460"></circle><circle class="commit ICL rebrand as Fujitsu (2001) commit4" r="10" cy="360" cx="510"></circle><circle class="commit Full roll-out (2001) commit4" r="10" cy="360" cx="560"></circle><circle class="commit Media reports SPM mistreatment (2009) commit2" r="10" cy="180" cx="610"></circle><circle class="commit Parliamentary orders a review (2012) commit2" r="10" cy="180" cx="660"></circle><circle class="commit Review cancelled before publication (2015) commit2" r="10" cy="180" cx="710"></circle><circle class="commit SPMs bring legal action (2017) commit2" r="10" cy="180" cx="760"></circle></g><g class="commit-labels"><g transform="translate(-45.09625, 40.238749999999996) rotate(-45, 0, 0)"><rect height="15" width="92.9375" y="13.5" x="-36.46875" class="commit-label-bkg"></rect><text class="commit-label" y="25" x="-34.46875">Procurement (1995)</text></g><g transform="translate(-43.2615625, 38.597187500000004) rotate(-45, 50, 180)"><rect height="15" width="88.109375" y="193.5" x="15.9453125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="17.9453125">Trial roll-out (1995)</text></g><g transform="translate(-47.2159375, 42.1353125) rotate(-45, 100, 180)"><rect height="15" width="98.515625" y="193.5" x="60.7421875" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="62.7421875">Bugs reported (1995)</text></g><g transform="translate(-54.88125, 48.993750000000006) rotate(-45, 150, 270)"><rect height="15" width="118.6875" y="283.5" x="100.65625" class="commit-label-bkg"></rect><text class="commit-label" y="295" x="102.65625">Fujitsu acquire ICL (1998)</text></g><g transform="translate(-49.953125, 44.584374999999994) rotate(-45, 200, 180)"><rect height="15" width="105.71875" y="193.5" x="157.140625" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="159.140625">National roll-out (1999)</text></g><g transform="translate(-67.48656249999999, 60.2721875) rotate(-45, 250, 180)"><rect height="15" width="151.859375" y="193.5" x="184.0703125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="186.0703125">Widespread prosecutions (1999-)</text></g><g transform="translate(-40.2453125, 35.8984375) rotate(-45, 300, 90)"><rect height="15" width="80.171875" y="103.5" x="269.9140625" class="commit-label-bkg"></rect><text class="commit-label" y="115" x="271.9140625">Cancelled (1999)</text></g><g transform="translate(-58.82375, 52.52125) rotate(-45, 400, 0)"><rect height="15" width="129.0625" y="13.5" x="345.46875" class="commit-label-bkg"></rect><text class="commit-label" y="25" x="347.46875">Parliamentary review (1999)</text></g><g transform="translate(-81.635625, 72.93187499999999) rotate(-45, 450, 180)"><rect height="15" width="189.09375" y="193.5" x="365.453125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="367.453125">Widespread prosecutions of SPMs (1999)</text></g><g transform="translate(-60.5871875, 54.0990625) rotate(-45, 500, 360)"><rect height="15" width="133.703125" y="373.5" x="443.1484375" class="commit-label-bkg"></rect><text class="commit-label" y="385" x="445.1484375">ICL rebrand as Fujitsu (2001)</text></g><g transform="translate(-42.139375, 37.593125) rotate(-45, 550, 360)"><rect height="15" width="85.15625" y="373.5" x="517.421875" class="commit-label-bkg"></rect><text class="commit-label" y="385" x="519.421875">Full roll-out (2001)</text></g><g transform="translate(-78.880625, 70.46687499999999) rotate(-45, 600, 180)"><rect height="15" width="181.84375" y="193.5" x="519.078125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="521.078125">Media reports SPM mistreatment (2009)</text></g><g transform="translate(-73.8159375, 65.93531250000001) rotate(-45, 650, 180)"><rect height="15" width="168.515625" y="193.5" x="575.7421875" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="577.7421875">Parliamentary orders a review (2012)</text></g><g transform="translate(-83.96906249999999, 75.0196875) rotate(-45, 700, 180)"><rect height="15" width="195.234375" y="193.5" x="612.3828125" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="614.3828125">Review cancelled before publication (2015)</text></g><g transform="translate(-63.265, 56.495) rotate(-45, 750, 180)"><rect height="15" width="140.75" y="193.5" x="689.625" class="commit-label-bkg"></rect><text class="commit-label" y="205" x="691.625">SPMs bring legal action (2017)</text></g></g></svg>
 
 <h1 id="Further-reading"><a href="#Further-reading" class="headerlink" title="Further reading"></a>Further reading</h1><p>Judiciary reports from Bates v Post Office: <a target="_blank" rel="noopener" href="https://www.judiciary.uk/judgments/bates-others-v-post-office/">https://www.judiciary.uk/judgments/bates-others-v-post-office/</a></p>
 <link rel="stylesheet" href="/css/spoiler.css" type="text/css"><script src="/js/spoiler.js" type="text/javascript" async></script>
@@ -528,81 +904,6 @@
 
 
   
-    <article id="post-Panel-photon-pointillism-painting" class="article article-type-post" itemprop="blogPost" itemscope>
-  <div class="article-inner">
-    
-      <header class="article-header">
-        
-  
-    <h2 class="article-title" itemprop="name">
-      <a href="/2023/06/03/Panel-photon-pointillism-painting/">Panel photon pointillism painting</a>
-      
-        
-      
-    </h2>
-  
-
-
-        <div class="article-meta">
-          <time class="article-date" datetime="2023-06-03T16:07:06.000Z" itemprop="datePublished">June 3, 2023, 5:07 PM</time>
-
-          
-            × <span class="article-word-count">1.1k words</span>
-            
-            × <span class="article-time-to-read">6 minutes</span>
-            
-          
-        </div>
-      </header>
-    
-    <div class="article-entry" itemprop="articleBody">
-      
-      
-        <p>I’ve been doing some painting.</p>
-<p>It’s taken 6 months—and an unreasonably broad definition of “painting”—to produce <em>this</em> perfect pointillism…</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/intro2.png" alt="Lots of coloured dots"></p>
-<p>I can’t credit myself with any kind of creativity though: my skills in abstract art are absolute zero.</p>
-<p>No. It’s a rendering of the skyline behind our house, painted entirely by data from solar panels. No sleight of hand; just natural beauty arising from some chance data.</p>
-<p><em>If you want proof that it’s a painting of a real skyline, skip to the end for the spoiler. Or, read on…</em></p>
-<h1 id="The-basics"><a href="#The-basics" class="headerlink" title="The basics"></a>The basics</h1><p>Obviously, solar panels generate more electricity when there’s more sunlight.</p>
-<p>Let’s represent the amount of electricity generated as coloured dots. A large orangey-red dot shows the solar panels are producing lots of electricity, meaning we have lots of sunlight. A small blue dot is less sunlight.</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/few-dots.png" alt="A line of coloured dots from orange to blue"></p>
-<p>Most solar panels will tell you how much electricity they’re generating. In my case, I measure the electricity generation every 10 seconds or so, and squirrel that data away in case it’s useful later.</p>
-<h1 id="It’s-about-time"><a href="#It’s-about-time" class="headerlink" title="It’s about time"></a>It’s about time</h1><p>As well as measuring how much electricity—and therefore sunlight—I’m recording the date and time of that measurement. If you know where you are on earth, and you know the time, you can calculate the position of the Sun in the sky.</p>
-<p>So. Our coloured dots now represent the amount of sunlight, and the position of the Sun.</p>
-<p>We can draw that on a graph. Here’s all those dots drawn on the first day of summer.</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/one-day.png" alt="Arc of coloured dots, orange at the top middle and blue at the tail ends"></p>
-<p>See how the brightest sunlight is at midday when the Sun is highest in the sky and at “180 degrees Azimuth”—or “South” as normal humans call it.</p>
-<p>This should be familiar to most people living in the Northern Hemisphere, where the Sun is always directly South at midday (or maybe 1pm if you’re in BST&#x2F;DST)</p>
-<h1 id="Celestial-considerations"><a href="#Celestial-considerations" class="headerlink" title="Celestial considerations"></a>Celestial considerations</h1><p>Next piece of the painting is that the Sun moves differently across the sky on each day of the year. Northern winter has the Sun tracking much lower across the sky, and higher during summertime. It’s the opposite in the Southern Hemisphere.</p>
-<p>By recording our electricity data for each part of the day, on each day of the year, the data literally paints a picture of how much Sun the solar panels can “see.”</p>
-<h1 id="The-lowdown"><a href="#The-lowdown" class="headerlink" title="The lowdown"></a>The lowdown</h1><p>First, for reference, here’s a wide-angle photo of the skyline behind our house. The solar panels are directly behind us in this photo, facing the same direction.</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/backlane.jpg" alt="Skyline of back of houses"></p>
-<p>You can tell this photo is taken from quite low down; our solar panels are mounted on a single-storey garage. It was easier than putting them on the roof of the house, with the trade-off that the Sun often dips below the other houses during winter. No worries: the Sun is always low in the sky during Northern winters, so you don’t get much solar electricity either way.</p>
-<p>But: <em>bonus!</em></p>
-<p>The Sun pops in and out of shadow from the surrounding skyline—and the solar panels “see” this as a varying amount of electricity. Our solar panels have become a camera!</p>
-<p>Albeit it’s taken 9 months to take 1 exposure.</p>
-<p>Before the final reveal, here’s the data plot of that 9 months of sunlight strength as seen by the solar panels:</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/intro.png" alt="Lots of coloured dots showing Sun position over 9 months"></p>
-<h1 id="The-final-picture"><a href="#The-final-picture" class="headerlink" title="The final picture"></a>The final picture</h1><p>And the final proof that data is beautiful: when laid onto the wide-angle photo, the data has traced the outline of the houses in remarkable detail.</p>
-<p><img src="/2023/06/03/Panel-photon-pointillism-painting/final.jpg" alt="Skyline photo overlayed with dots"></p>
-<p>It’s striking how the “V” shape gap between the houses is strongly coloured red where the Sun pops through. Conversely the blue shadow cast by the large lime tree on the left of the picture.</p>
-<p>Likewise looking right down the back lane, there’s a vertical sliver of yellow as the Sun briefly comes out from one row of houses, before being hidden by the next row just off-camera to the right.</p>
-<p>So there you go. Some beautiful pointillism arising from a serendipitous set of data. Art from science!</p>
-<h1 id="Epilogue"><a href="#Epilogue" class="headerlink" title="Epilogue"></a>Epilogue</h1><p>This should look even better once there’s another year of data behind it. Some of the blue streaks represent cloudy days, sometimes several in a row. That’ll average-out with more data, so I’ll post again when that’s done.</p>
-<p>And finally, for the tech nerds:</p>
-<svg aria-labelledby="chart-title-mermaid-1709408190311 chart-desc-mermaid-1709408190311" role="img" viewBox="-50 -10 1250 441" style="max-width: 1250px;" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid-1709408190311"><title id="chart-title-mermaid-1709408190311"></title><desc id="chart-desc-mermaid-1709408190311"></desc><style>#mermaid-1709408190311 {font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#33AA33;}#mermaid-1709408190311 .error-icon{fill:#0FF;}#mermaid-1709408190311 .error-text{fill:#ff0000;stroke:#ff0000;}#mermaid-1709408190311 .edge-thickness-normal{stroke-width:2px;}#mermaid-1709408190311 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1709408190311 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1709408190311 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1709408190311 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1709408190311 .marker{fill:#777777;stroke:#777777;}#mermaid-1709408190311 .marker.cross{stroke:#777777;}#mermaid-1709408190311 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-1709408190311 .actor{stroke:#777777;fill:#DDDDDD;}#mermaid-1709408190311 text.actor&gt;tspan{fill:#33AA33;stroke:none;}#mermaid-1709408190311 .actor-line{stroke:grey;}#mermaid-1709408190311 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#33AA33;}#mermaid-1709408190311 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#33AA33;}#mermaid-1709408190311 #arrowhead path{fill:#33AA33;stroke:#33AA33;}#mermaid-1709408190311 .sequenceNumber{fill:#888888;}#mermaid-1709408190311 #sequencenumber{fill:#33AA33;}#mermaid-1709408190311 #crosshead path{fill:#33AA33;stroke:#33AA33;}#mermaid-1709408190311 .messageText{fill:#33AA33;stroke:none;}#mermaid-1709408190311 .labelBox{stroke:#777777;fill:#DDDDDD;}#mermaid-1709408190311 .labelText,#mermaid-1709408190311 .labelText&gt;tspan{fill:#33AA33;stroke:none;}#mermaid-1709408190311 .loopText,#mermaid-1709408190311 .loopText&gt;tspan{fill:#33AA33;stroke:none;}#mermaid-1709408190311 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#777777;fill:#777777;}#mermaid-1709408190311 .note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#mermaid-1709408190311 .noteText,#mermaid-1709408190311 .noteText&gt;tspan{fill:#333;stroke:none;}#mermaid-1709408190311 .activation0{fill:#006100;stroke:hsl(120, 100%, 9.0196078431%);}#mermaid-1709408190311 .activation1{fill:#006100;stroke:hsl(120, 100%, 9.0196078431%);}#mermaid-1709408190311 .activation2{fill:#006100;stroke:hsl(120, 100%, 9.0196078431%);}#mermaid-1709408190311 .actorPopupMenu{position:absolute;}#mermaid-1709408190311 .actorPopupMenuPanel{position:absolute;fill:#DDDDDD;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#mermaid-1709408190311 .actor-man line{stroke:#777777;fill:#DDDDDD;}#mermaid-1709408190311 .actor-man circle,#mermaid-1709408190311 line{stroke:#777777;fill:#DDDDDD;stroke-width:2px;}#mermaid-1709408190311 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="75" y1="5" x1="75" id="actor0"></line><g id="root-0"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">Solar Inverter</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="275" y1="5" x1="275" id="actor1"></line><g id="root-1"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="200"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="275"><tspan dy="0" x="275">Grafana</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="475" y1="5" x1="475" id="actor2"></line><g id="root-2"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="400"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="475"><tspan dy="0" x="475">InfluxDB</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="675" y1="5" x1="675" id="actor3"></line><g id="root-3"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="600"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="675"><tspan dy="0" x="675">Home Assistant</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="875" y1="5" x1="875" id="actor4"></line><g id="root-4"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="800"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="875"><tspan dy="0" x="875">MQTT</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="375" x2="1075" y1="5" x1="1075" id="actor5"></line><g id="root-5"><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="1000"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="1075"><tspan dy="0" x="1075">Node-RED</tspan></text></g></g><defs><marker orient="auto" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="9" id="arrowhead"><path d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4" refX="16" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 9,2 V 6 L16,4 Z" stroke-width="1px" stroke="#000000" fill="black"></path><path style="stroke-dasharray: 0, 0;" d="M 0,1 L 6,7 M 6,1 L 0,7" stroke-width="1px" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="18" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="375">Raw data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="109" x2="675" y1="109" x1="75"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="113" x="75">1</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="124" x="875">Raw data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="153" x2="1075" y1="153" x1="675"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="157" x="675">2</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="168" x="975">Aggregated data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="199" x2="875" y1="199" x1="1075"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="203" x="1075">3</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="214" x="775">Aggregated data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="245" x2="675" y1="245" x1="875"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="249" x="875">4</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="260" x="575">Processed data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="289" x2="475" y1="289" x1="675"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="293" x="675">5</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="304" x="375">Long-term data</text><line style="fill: none;" marker-start="url(#sequencenumber)" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="335" x2="275" y1="335" x1="475"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="339" x="475">6</text><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="0"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="75"><tspan dy="0" x="75">Solar Inverter</tspan></text></g><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="200"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="275"><tspan dy="0" x="275">Grafana</tspan></text></g><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="400"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="475"><tspan dy="0" x="475">InfluxDB</tspan></text></g><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="600"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="675"><tspan dy="0" x="675">Home Assistant</tspan></text></g><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="800"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="875"><tspan dy="0" x="875">MQTT</tspan></text></g><g><rect class="actor" ry="3" rx="3" height="65" width="150" stroke="#666" fill="#eaeaea" y="355" x="1000"></rect><text style="text-anchor: middle; font-size: 14px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="387.5" x="1075"><tspan dy="0" x="1075">Node-RED</tspan></text></g></svg><link rel="stylesheet" href="/css/spoiler.css" type="text/css"><script src="/js/spoiler.js" type="text/javascript" async></script>
-      
-    </div>
-    
-    
-    
-  </div>
-</article>
-
-
-
-  
 
 
   <nav id="page-nav" class="page-nav">
@@ -640,5 +941,99 @@ ga('send', 'pageview');
 </script>
 
 
-</body>
+<!-- hexo injector body_end start -->
+<style>
+.article-entry img.zoomable, .article-entry svg.zoomable { cursor: zoom-in; }
+#lightbox { box-sizing: border-box; width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-height: 100vh; max-height: 100dvh;
+  margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, 0.88); overflow: auto; }
+#lightbox[open] { display: flex; }
+#lightbox::backdrop { background: transparent; }
+#lightbox .lightbox-picture { margin: auto; flex: none; background: #fff; cursor: zoom-in; }
+#lightbox img.lightbox-picture { max-width: none; }
+#lightbox.zoomed .lightbox-picture { cursor: zoom-out; }
+#lightbox button { position: fixed; top: 8px; right: 16px; border: 0; border-radius: 50%; width: 40px; height: 40px;
+  background: #212121; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+</style>
+<script>
+(function () {
+  var targets = document.querySelectorAll('.article-entry img, .article-entry svg[id^="mermaid"]');
+  if (!targets.length || !window.HTMLDialogElement) return;
+
+  var dialog = document.createElement('dialog');
+  dialog.id = 'lightbox';
+  dialog.setAttribute('aria-label', 'Enlarged picture');
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close');
+  close.textContent = '\u00d7';
+  dialog.appendChild(close);
+  document.body.appendChild(dialog);
+
+  var picture = null, size = null, vector = false;
+
+  // Fit to the screen first; a second click goes bigger and the view scrolls.
+  function resize() {
+    var fit = Math.min(window.innerWidth * 0.96 / size.width, window.innerHeight * 0.92 / size.height);
+    if (!vector) fit = Math.min(fit, 1);
+    var scale = dialog.classList.contains('zoomed') ? Math.max(fit * 2, 1) : fit;
+    picture.style.width = size.width * scale + 'px';
+    picture.style.height = size.height * scale + 'px';
+  }
+
+  function open(source) {
+    if (source.tagName.toLowerCase() === 'img') {
+      var src = source.currentSrc || source.src;
+      var box = source.getBoundingClientRect();
+      vector = /\.svg($|\?)/i.test(src);
+      size = source.naturalWidth
+        ? { width: source.naturalWidth, height: source.naturalHeight }
+        : { width: box.width, height: box.height };
+      picture = document.createElement('img');
+      picture.src = src;
+      picture.alt = source.alt;
+    } else {
+      var view = source.viewBox.baseVal;
+      vector = true;
+      size = { width: view.width, height: view.height };
+      picture = source.cloneNode(true);
+      picture.removeAttribute('style');
+      picture.removeAttribute('class');
+    }
+    picture.classList.add('lightbox-picture');
+    dialog.classList.remove('zoomed');
+    dialog.appendChild(picture);
+    resize();
+    dialog.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  Array.prototype.forEach.call(targets, function (target) {
+    if (target.closest('a')) return; // linked pictures keep their link
+    target.classList.add('zoomable');
+    target.setAttribute('tabindex', '0');
+    target.addEventListener('click', function () { open(target); });
+    target.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open(target);
+      }
+    });
+  });
+
+  dialog.addEventListener('click', function (event) {
+    if (picture && picture.contains(event.target)) {
+      dialog.classList.toggle('zoomed');
+      resize();
+    } else {
+      dialog.close(); // the close button or the dark surround
+    }
+  });
+  dialog.addEventListener('close', function () {
+    if (picture) picture.remove();
+    picture = null;
+    document.documentElement.style.overflow = '';
+  });
+  window.addEventListener('resize', function () { if (picture) resize(); });
+})();
+</script><!-- hexo injector body_end end --></body>
 </html>
