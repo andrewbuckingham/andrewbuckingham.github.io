@@ -351,7 +351,7 @@ That last part became my method for trying things out. I'd ask a question in pla
 
 # Being fair to Octopus
 
-I admire the way Octopus go about things. They're incredibly innovative - I can attest first-hand having attended their tech summit last year. They have a real desire to help us reduce carbon emissions. They've got nice open APIs so nerds like me can connect Home Assistant to them.
+I admire the way Octopus go about things. They're incredibly innovative - I can attest first-hand having attended their tech summit last year. They've got nice open APIs so nerds like me can connect Home Assistant to them.
 
 And when it comes to heat pumps, they're doing it at scale. I reckon this means following an 80/20 rule: focus on the 80% that are easy to do, and get them done quickly. For the 20% where houses are a bit awkward - mine is one of them - it's not worth sacrificing the speed of the whole rollout. A quick, cautious rule of thumb makes sense when you've got thousands of homes to get through.
 
