@@ -82,15 +82,7 @@ You enter lots of details about room sizes, radiators, building insulation, and 
 
 ![HeatLossJS web application showing parameters and heat calculation](heatlossjs.png)
 
-You can see though, this is very easy to get _wrong_. If you put in the wrong insulation ratings (called "U-values"), either by using an assumed Victorian-era figure (Octopus!) or by guessing from UK building regulations (me) then the numbers will be all over the place.
-
-Here's why it's important:
-
-| | Older house | Modern house |
-|-|-|-|
-| Insulation value (lower is better) | 2.4 | 0.2 |
-| Heat power needed (yearly average) | 4 kW | 0.36 kW |
-| Yearly heating cost | £2,400 | £200 |
+You can see though, this is very easy to get _wrong_. If you put in the wrong insulation ratings (called "U-values"), either by using an assumed Victorian-era figure (Octopus!) or by guessing from UK building regulations (me) then the numbers will be all over the place. It could be the difference between £1,000 predicted heating cost and £4,000.
 
 How can we make sure our parameters are right? Well, we can take measurements of the real heat performance of the house, and use those to "tune" the physics model until it matches reality. This is called developing an _empirical_ model. Let's do that.
 
