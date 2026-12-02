@@ -257,7 +257,7 @@ I took one room at a time, moved its target from three degrees cooler to four de
 
 The solid lines show what the simulation says it costs. The dashed lines show what you'd expect if you only paid for the extra heat. Where a solid line bends sharply upwards, that room has taken charge, and now the whole house is paying to run hotter.
 
-Here's the price of the first extra degree in each room, per year (give or take a pound of rounding):
+Here's the price of the first extra degree in each room, per year:
 
 | Room | One degree warmer | ...of which extra heat | ...of which lost efficiency |
 |-|-|-|-|
