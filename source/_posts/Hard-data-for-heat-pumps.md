@@ -277,9 +277,9 @@ Here's the price of the first extra degree in each room, per year (give or take 
 | Small bedroom | £7 | £9 | -£2 |
 | Study | £7 | £8 | -£1 |
 
-Look at the spare room. Only £10 of its £60 is heat for the spare room. The rest is the price of making _every_ radiator's water hotter.
+Let's look at the spare room. Only £10 of its £60 is heat for the spare room. The rest is the price of making _every_ radiator's water hotter.
 
-Whereas in the study, turn it up. It barely matters.
+Whereas in the study, if we turn it up, it barely matters.
 
 (Yes, some of those efficiency figures are negative. Nudge up a room that isn't in charge, and the house as a whole gets very slightly more efficient.)
 
@@ -287,7 +287,7 @@ It works in reverse too, but not equally. A degree off downstairs saves about £
 
 ### Where the money goes
 
-Last one, for the keen. This splits the cost of that extra degree by the weather outside at the time.
+What's interesting when choosing room temperatures is to see how each room affects overall. These graphs split the cost of each extra degree of heating for the weather outside at the time.
 
 ![The yearly cost of one extra degree in each room, split by outside temperature into extra heat and lost efficiency](price-by-weather.png)
 
@@ -322,11 +322,9 @@ Putting it all together. Every row uses my settled room temperatures (with the s
 | Stairs at 17°C | 52.1°C | £1,401 |
 | One degree overnight boost | 52.1°C | £1,161 |
 
-That final design means the heat pump sends out water at about 55°C on the coldest design day. (Why not 52.1? Because that's the average water temperature needed, so it has to start off at the heat pump a little bit warmer than that.)
+That final design means the heat pump sends out water at about 55°C on the coldest design day. (Why 55 and not 52.1? Because that's the average water temperature needed, so it has to start off at the heat pump a little bit warmer than that.)
 
 And how much heat does the house need? Still about 6.4kW at -3°C with my settled temperatures (the warmer bedrooms and the cooler stairs and study nearly cancel out). Take off the free heat from people and appliances, and the heat pump has to supply about 6kW.
-
-So why not a 6kW heat pump, or the second surveyor's 7kW? Because the number on the box isn't what you get. The heat pump I'm looking at is sold as "8kW", but at these water temperatures it delivers just under 7kW. That's the headroom I want.
 
 What if it gets colder? At -5°C it only just keeps up, with next to nothing to spare. But that's rare here: on average about 3 hours a year. I know this from my accurate historic data. (We also have 2kW of electric underfloor heating that we could use if there's extreme cold.)
 
@@ -349,7 +347,7 @@ That last part became my method for trying things out. I'd ask a question in pla
 
 # Being fair to Octopus
 
-I admire the way Octopus go about things. They're incredibly innovative - I can attest first-hand having attended their tech summit last year. They've got nice open APIs so nerds like me can connect Home Assistant to them.
+I admire the way Octopus go about things. They're incredibly innovative - I can attest first-hand having attended their tech summit two years ago. They've got nice open APIs so nerds like me can connect Home Assistant to them.
 
 And when it comes to heat pumps, they're doing it at scale. I reckon this means following an 80/20 rule: focus on the 80% that are easy to do, and get them done quickly. For the 20% where houses are a bit awkward - mine is one of them - it's not worth sacrificing the speed of the whole rollout. A quick, cautious rule of thumb makes sense when you've got thousands of homes to get through.
 
@@ -365,7 +363,7 @@ I'd recommend both of the companies in this story. They each have their advantag
 
 # What next?
 
-This is, for now, all just a prediction. I'll do another post after we've had a year of the heat pump running - and compare its actual performance to the theory.
+This is, for now, all just a prediction. Heat Geek will be coming out soon to install it. I'll do another post after we've had a year of the heat pump running - and compare its actual performance to the theory.
 
 [^1]:https://www.nao.org.uk/reports/decarbonising-home-heating/?nab=0
 [^2]:https://github.com/trystanlea/heatlossjs
