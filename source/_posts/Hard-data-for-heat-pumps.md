@@ -233,11 +233,9 @@ I could add a radiator on the stairs. Or... I could just have the stairs one deg
 
 # A couple of thousand winters
 
-One simulated year answers one question. The real fun starts when you can run another. And another.
+Having a calibrated simulation of the house means that we're now free to run many different simulations, with different parameters for radiators and room temperatures. Each simulation of a full year was only taking a few seconds in my HeatPlan software.
 
-Change one thing, replay the same weather, and compare the totals. By the time I'd finished, I'd run about two thousand simulated years. Each one takes HeatPlan only seconds.
-
-By trying different combinations of radiator upgrades and room temperatures, I could see how everything was connected. I could stop asking "what does this setup cost?" and start asking "_why_ does it cost that?"
+So, by trying different combinations of radiator upgrades and room temperatures, I could see how everything was connected. I could stop asking "what does this setup cost?" and start asking "_why_ does it cost that?"
 
 ### Who's in charge?
 
